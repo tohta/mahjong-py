@@ -116,4 +116,4 @@ CPU は向聴数と受け入れ枚数をもとに打牌を選びます。テン�
 
 ## ライセンス
 
-[MIT License](LICENSE) © 2026 THATO
+[MIT License](LICENSE) © 2026 tohta

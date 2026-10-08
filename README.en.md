@@ -126,4 +126,4 @@ is far from ready, it discards tiles that are safe against that player. The CPU 
 
 ## License
 
-[MIT License](LICENSE) © 2026 THATO
+[MIT License](LICENSE) © 2026 tohta

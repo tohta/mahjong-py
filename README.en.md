@@ -7,7 +7,7 @@ It uses only the Python 3 standard library and lives in a single file, `mahjong.
 
 ## Requirements
 
-- Python 3 (tested with 3.9)
+- Python 3.14 or later (3.15 is used for development)
 - A terminal with 256-color support, at least 72 columns wide
 
 ## How to play
@@ -16,6 +16,13 @@ It uses only the Python 3 standard library and lives in a single file, `mahjong.
 python3 mahjong.py --english            # East round only
 python3 mahjong.py --english --hanchan  # East + South rounds
 python3 mahjong.py                      # Japanese interface
+```
+
+If you have [uv](https://docs.astral.sh/uv/) installed, you can run it inside a managed virtual environment:
+
+```
+uv sync                       # create the virtual environment and install deps
+uv run mahjong.py --english   # East round only
 ```
 
 ### Options
@@ -123,6 +130,19 @@ yakuman hand shows up. Add `--fast` to speed it up. A window at least 35 lines t
 The CPU chooses discards by shanten number and the number of useful tiles. It declares riichi
 whenever it is tenpai and calls pon on value tiles. When an opponent is in riichi and its own hand
 is far from ready, it discards tiles that are safe against that player. The CPU never declares a kan.
+
+## Development
+
+Dependencies are managed with [uv](https://docs.astral.sh/uv/). Formatting and linting are done
+with [ruff](https://docs.astral.sh/ruff/), and [pre-commit](https://pre-commit.com/) runs them
+automatically before each commit.
+
+```
+uv sync                       # install dev dependencies too
+uv run pre-commit install     # register the pre-commit hook
+uv run ruff format .          # format
+uv run ruff check . --fix     # lint and autofix
+```
 
 ## License
 

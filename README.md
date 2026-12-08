@@ -7,7 +7,7 @@ Python 3 の標準ライブラリだけで動き、ファイルは `mahjong.py` 
 
 ## 必要なもの
 
-- Python 3（3.9 で動作確認）
+- Python 3.14 以上（開発環境は 3.15）
 - 256 色表示に対応した、幅 72 桁以上のターミナル
 
 ## 遊び方
@@ -16,6 +16,13 @@ Python 3 の標準ライブラリだけで動き、ファイルは `mahjong.py` 
 python3 mahjong.py            # 東風戦
 python3 mahjong.py --hanchan  # 半荘戦
 python3 mahjong.py --english  # 英語表示
+```
+
+[uv](https://docs.astral.sh/uv/) がインストールされている場合は、仮想環境を作ってから実行できます。
+
+```
+uv sync             # 仮想環境を作成し依存をインストール
+uv run mahjong.py   # 東風戦
 ```
 
 ### オプション
@@ -113,6 +120,17 @@ python3 mahjong.py --demo
 
 CPU は向聴数と受け入れ枚数をもとに打牌を選びます。テンパイすればリーチし、役牌はポンします。
 他家がリーチしていて自分の手が遠いときは現物を切ります。CPU はカンをしません。
+
+## 開発
+
+依存の管理には [uv](https://docs.astral.sh/uv/) を使っています。format と lint は [ruff](https://docs.astral.sh/ruff/) で、コミット前に [pre-commit](https://pre-commit.com/) で自動実行されます。
+
+```
+uv sync                       # 開発用の依存もインストール
+uv run pre-commit install     # pre-commit フックを登録
+uv run ruff format .          # フォーマット
+uv run ruff check . --fix     # lint と自動修正
+```
 
 ## ライセンス
 

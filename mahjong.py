@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """コマンドラインで遊べる四人打ちリーチ麻雀 (あなた vs CPU 3人)
 Four-player riichi mahjong for the terminal (you vs. 3 CPU players).
 
@@ -9,6 +8,7 @@ Four-player riichi mahjong for the terminal (you vs. 3 CPU players).
 
 牌の表記: 1m-9m=萬子  1p-9p=筒子  1s-9s=索子  東南西北白發中=字牌
 """
+
 import argparse
 import os
 import random
@@ -23,21 +23,21 @@ try:  # 矢印キーでの牌選択に使う (使えない環境では番号入�
     import tty
 except ImportError:
     termios = None
-from functools import lru_cache
+from functools import cache, lru_cache
 
-WINDS = ['東', '南', '西', '北']
-HONORS = ['東', '南', '西', '北', '白', '發', '中']
+WINDS = ["東", "南", "西", "北"]
+HONORS = ["東", "南", "西", "北", "白", "發", "中"]
 YAOCHU = (0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33)
 GREEN = (19, 20, 21, 23, 25, 32)
-HONORS_EN = ['E ', 'S ', 'W ', 'N ', 'Wh', 'Gr', 'Rd']
-HONOR_NAMES_EN = ['East', 'South', 'West', 'North', 'White Dragon', 'Green Dragon', 'Red Dragon']
+HONORS_EN = ["E ", "S ", "W ", "N ", "Wh", "Gr", "Rd"]
+HONOR_NAMES_EN = ["East", "South", "West", "North", "White Dragon", "Green Dragon", "Red Dragon"]
 USE_COLOR = True
-LANG = 'ja'
+LANG = "ja"
 
 
 def L(ja, en):
     """表示言語に応じた文字列を返す"""
-    return en if LANG == 'en' else ja
+    return en if LANG == "en" else ja
 
 
 def wind_name(t):
@@ -45,34 +45,70 @@ def wind_name(t):
 
 
 YAKU_EN = {
-    '立直': 'Riichi', 'ダブル立直': 'Double Riichi', '一発': 'Ippatsu',
-    '門前清自摸和': 'Menzen Tsumo', '海底摸月': 'Haitei Raoyue', '河底撈魚': 'Houtei Raoyui',
-    '嶺上開花': 'Rinshan Kaihou', '槍槓': 'Chankan', '断幺九': 'Tanyao', '平和': 'Pinfu',
-    '一盃口': 'Iipeikou', '二盃口': 'Ryanpeikou', '役牌': 'Yakuhai', '場風': 'Round Wind',
-    '自風': 'Seat Wind', '混全帯幺九': 'Chanta', '純全帯幺九': 'Junchan', '一気通貫': 'Ittsu',
-    '三色同順': 'Sanshoku Doujun', '三色同刻': 'Sanshoku Doukou', '対々和': 'Toitoi',
-    '三暗刻': 'Sanankou', '三槓子': 'Sankantsu', '小三元': 'Shousangen', '混老頭': 'Honroutou',
-    '七対子': 'Chiitoitsu', '混一色': 'Honitsu', '清一色': 'Chinitsu', 'ドラ': 'Dora',
-    '裏ドラ': 'Ura Dora', '天和': 'Tenhou', '地和': 'Chiihou', '字一色': 'Tsuuiisou',
-    '清老頭': 'Chinroutou', '緑一色': 'Ryuuiisou', '国士無双': 'Kokushi Musou',
-    '九蓮宝燈': 'Chuuren Poutou', '四暗刻': 'Suuankou', '大三元': 'Daisangen',
-    '大四喜': 'Daisuushii', '小四喜': 'Shousuushii', '四槓子': 'Suukantsu',
-    '役満': 'Yakuman', 'ダブル役満': 'Double Yakuman', 'トリプル役満': 'Triple Yakuman',
-    '数え役満': 'Kazoe Yakuman', '三倍満': 'Sanbaiman', '倍満': 'Baiman', '跳満': 'Haneman',
-    '満貫': 'Mangan',
+    "立直": "Riichi",
+    "ダブル立直": "Double Riichi",
+    "一発": "Ippatsu",
+    "門前清自摸和": "Menzen Tsumo",
+    "海底摸月": "Haitei Raoyue",
+    "河底撈魚": "Houtei Raoyui",
+    "嶺上開花": "Rinshan Kaihou",
+    "槍槓": "Chankan",
+    "断幺九": "Tanyao",
+    "平和": "Pinfu",
+    "一盃口": "Iipeikou",
+    "二盃口": "Ryanpeikou",
+    "役牌": "Yakuhai",
+    "場風": "Round Wind",
+    "自風": "Seat Wind",
+    "混全帯幺九": "Chanta",
+    "純全帯幺九": "Junchan",
+    "一気通貫": "Ittsu",
+    "三色同順": "Sanshoku Doujun",
+    "三色同刻": "Sanshoku Doukou",
+    "対々和": "Toitoi",
+    "三暗刻": "Sanankou",
+    "三槓子": "Sankantsu",
+    "小三元": "Shousangen",
+    "混老頭": "Honroutou",
+    "七対子": "Chiitoitsu",
+    "混一色": "Honitsu",
+    "清一色": "Chinitsu",
+    "ドラ": "Dora",
+    "裏ドラ": "Ura Dora",
+    "天和": "Tenhou",
+    "地和": "Chiihou",
+    "字一色": "Tsuuiisou",
+    "清老頭": "Chinroutou",
+    "緑一色": "Ryuuiisou",
+    "国士無双": "Kokushi Musou",
+    "九蓮宝燈": "Chuuren Poutou",
+    "四暗刻": "Suuankou",
+    "大三元": "Daisangen",
+    "大四喜": "Daisuushii",
+    "小四喜": "Shousuushii",
+    "四槓子": "Suukantsu",
+    "役満": "Yakuman",
+    "ダブル役満": "Double Yakuman",
+    "トリプル役満": "Triple Yakuman",
+    "数え役満": "Kazoe Yakuman",
+    "三倍満": "Sanbaiman",
+    "倍満": "Baiman",
+    "跳満": "Haneman",
+    "満貫": "Mangan",
 }
 
 
 def yaku_name(name):
     """役名 (内部は日本語) を表示言語に直す"""
-    if LANG != 'en' or not name:
+    if LANG != "en" or not name:
         return name
-    head, _, honor = name.partition(' ')
+    head, _, honor = name.partition(" ")
     en = YAKU_EN.get(head, head)
     return f"{en} ({HONOR_NAMES_EN[HONORS.index(honor)]})" if honor else en
 
 
 # ───────────────────────── 牌 ─────────────────────────
+
 
 def tname(t):
     if t < 27:
@@ -104,58 +140,73 @@ def tile_paint(t, s, mark=False):
 # --big-pai 用の牌の絵柄 (6桁×3行)。筒子は丸、索子は竹を数だけ並べる。
 # どの牌でも中央に揃うよう、絵柄には全角文字 (2桁幅) を使う
 _GRID = [
-    ('   ', ' # ', '   '), (' # ', '   ', ' # '), (' # ', '   ', '# #'),
-    ('# #', '   ', '# #'), ('# #', ' # ', '# #'), ('###', '   ', '###'),
-    (' # ', '###', '###'), ('###', '# #', '###'), ('###', '###', '###'),
+    ("   ", " # ", "   "),
+    (" # ", "   ", " # "),
+    (" # ", "   ", "# #"),
+    ("# #", "   ", "# #"),
+    ("# #", " # ", "# #"),
+    ("###", "   ", "###"),
+    (" # ", "###", "###"),
+    ("###", "# #", "###"),
+    ("###", "###", "###"),
 ]
-_BIRD = ('  __  ', ' (o > ', '  ^^  ')   # 一索の鳥
+_BIRD = ("  __  ", " (o > ", "  ^^  ")  # 一索の鳥
 
 
 def tile_face(t):
     """大きい牌の絵柄3行 (各行6桁幅)"""
     n = t % 9
     if t < 9:
-        return (f"  {L('一二三四五六七八九', '１２３４５６７８９')[n]}  ", '      ', '  萬  ')
+        return (f"  {L('一二三四五六七八九', '１２３４５６７８９')[n]}  ", "      ", "  萬  ")
     if t < 27:
         if t == 18:
             return _BIRD
-        mark = '〇' if t < 18 else '｜'
-        return tuple(r.replace('#', mark).replace(' ', '  ') for r in _GRID[n])
-    corner = L('      ', ('E     ', 'S     ', 'W     ', 'N     ', 'Wh    ', 'Gr    ', 'Rd    ')[t - 27])
-    return (corner, f"  {HONORS[t - 27]}  ", '      ')
+        mark = "〇" if t < 18 else "｜"
+        return tuple(r.replace("#", mark).replace(" ", "  ") for r in _GRID[n])
+    corner = L(
+        "      ", ("E     ", "S     ", "W     ", "N     ", "Wh    ", "Gr    ", "Rd    ")[t - 27]
+    )
+    return (corner, f"  {HONORS[t - 27]}  ", "      ")
 
 
 def tiles_str(tiles):
-    return ' '.join(tstr(t) for t in tiles)
+    return " ".join(tstr(t) for t in tiles)
 
 
 # ───────────────────────── 画面描画 ─────────────────────────
 
-W = 70          # 枠の内側の幅 (--big-pai では 116)
-BIG = False     # --big-pai: 手牌を大きい絵柄の牌で描く
+W = 70  # 枠の内側の幅 (--big-pai では 116)
+BIG = False  # --big-pai: 手牌を大きい絵柄の牌で描く
 GREEN_MAT = False  # --green-mat: 麻雀マット風の緑の背景
-BASE = '\033[48;5;22;38;5;230m'   # 緑マットの地の色 (濃い緑に象牙色の文字)
+BASE = "\033[48;5;22;38;5;230m"  # 緑マットの地の色 (濃い緑に象牙色の文字)
 # 緑の上で見づらい色の置き換え
-GREEN_MAP = {'1;32': '1;38;5;155', '1;31': '1;38;5;217', '1;35': '1;38;5;219',
-             '1;36': '1;38;5;159', '2': '38;5;151', '33': '38;5;220', '1;33': '1;38;5;226'}
+GREEN_MAP = {
+    "1;32": "1;38;5;155",
+    "1;31": "1;38;5;217",
+    "1;35": "1;38;5;219",
+    "1;36": "1;38;5;159",
+    "2": "38;5;151",
+    "33": "38;5;220",
+    "1;33": "1;38;5;226",
+}
 _print = print
 
 
-def print(*args, end='\n', **kw):   # noqa: A001 (組み込みの print を包む)
+def print(*args, end="\n", **kw):  # noqa: A001 (組み込みの print を包む)
     """緑マットのときは行末まで地の色で塗る"""
-    s = ' '.join(str(a) for a in args)
+    s = " ".join(str(a) for a in args)
     if GREEN_MAT:
-        s = BASE + s.replace('\n', '\033[K\n') + '\033[K'
+        s = BASE + s.replace("\n", "\033[K\n") + "\033[K"
     _print(s, end=end, **kw)
 
 
 def reset():
     """色指定の終わり (緑マットでは地の色に戻す)"""
-    return '\033[0m' + BASE if GREEN_MAT else '\033[0m'
+    return "\033[0m" + BASE if GREEN_MAT else "\033[0m"
 
 
-FRAME = '33'    # 枠の色
-_ANSI = re.compile(r'\033\[[0-9;]*m')
+FRAME = "33"  # 枠の色
+_ANSI = re.compile(r"\033\[[0-9;]*m")
 
 
 def col(code, s):
@@ -168,69 +219,72 @@ def col(code, s):
 
 def wlen(s):
     """端末上の表示幅"""
-    return sum(2 if unicodedata.east_asian_width(ch) in 'WF' else 1
-               for ch in _ANSI.sub('', s))
+    return sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in _ANSI.sub("", s))
 
 
-def pad(s, width, align='<'):
+def pad(s, width, align="<"):
     n = max(0, width - wlen(s))
-    if align == '>':
-        return ' ' * n + s
-    if align == '^':
-        return ' ' * (n // 2) + s + ' ' * (n - n // 2)
-    return s + ' ' * n
+    if align == ">":
+        return " " * n + s
+    if align == "^":
+        return " " * (n // 2) + s + " " * (n - n // 2)
+    return s + " " * n
 
 
 def lr(left, right, width=None):
     """左右に振り分けた1行"""
     if width is None:
         width = W - 2
-    return left + ' ' * max(1, width - wlen(left) - wlen(right)) + right
+    return left + " " * max(1, width - wlen(left) - wlen(right)) + right
 
 
 def draw_box(rows, title=None, double=True):
     """枠つきで表示。rows の '-' は罫線、'=' は二重罫線"""
-    tl, tr, bl, br, h, v = '╔╗╚╝═║' if double else '┌┐└┘─│'
-    f = lambda x: col(FRAME, x)
+    tl, tr, bl, br, h, v = "╔╗╚╝═║" if double else "┌┐└┘─│"
+
+    def f(x):
+        return col(FRAME, x)
+
     if title:
         t = f" {title} "
-        print(f(tl + h * 2) + col('1', t) + f(h * (W - 2 - wlen(t)) + tr))
+        print(f(tl + h * 2) + col("1", t) + f(h * (W - 2 - wlen(t)) + tr))
     else:
         print(f(tl + h * W + tr))
     for r in rows:
-        if r == '-':
-            print(f(('╟' if double else '├') + '─' * W + ('╢' if double else '┤')))
-        elif r == '=':
-            print(f(('╠' if double else '╞') + '═' * W + ('╣' if double else '╡')))
+        if r == "-":
+            print(f(("╟" if double else "├") + "─" * W + ("╢" if double else "┤")))
+        elif r == "=":
+            print(f(("╠" if double else "╞") + "═" * W + ("╣" if double else "╡")))
         else:
-            print(f(v) + ' ' + pad(r, W - 2) + ' ' + f(v))
+            print(f(v) + " " + pad(r, W - 2) + " " + f(v))
     print(f(bl + h * W + br))
 
 
 def big_tiles(tiles, gap_before_last=False, numbers=True, dora=(), sel=None):
     """牌を箱形に並べた行のリスト。dora に含まれる牌は枠を赤くし、上に「ドラ」と付ける。
     sel を渡すと、その番号の牌を選択中として1段持ち上げて描く"""
-    tw = 6 if BIG else 2            # 牌の内側の幅
-    faces = 3 if BIG else 1         # 牌の内側の行数
-    blank = ' ' * (tw + 2)
+    tw = 6 if BIG else 2  # 牌の内側の幅
+    blank = " " * (tw + 2)
     has_dora = any(t in dora for t in tiles)
-    cols, num = [], ''
+    cols, num = [], ""
     for i, t in enumerate(tiles):
-        g = '  ' if gap_before_last and i == len(tiles) - 1 else ''
+        g = "  " if gap_before_last and i == len(tiles) - 1 else ""
         chosen = i == sel
-        c = '1;36' if chosen else '1;31' if t in dora else '0'
+        c = "1;36" if chosen else "1;31" if t in dora else "0"
         lines = []
         if has_dora:
-            lines.append(pad(col('1;97;41', L('ドラ', 'DORA')), tw + 2, '^') if t in dora else blank)
-        lines.append(col(c, '┌' + '─' * tw + '┐'))
+            lines.append(
+                pad(col("1;97;41", L("ドラ", "DORA")), tw + 2, "^") if t in dora else blank
+            )
+        lines.append(col(c, "┌" + "─" * tw + "┐"))
         face = [tile_paint(t, r) for r in tile_face(t)] if BIG else [tstr(t)]
-        lines += [col(c, '│') + f + col(c, '│') for f in face]
-        lines.append(col(c, '└' + '─' * tw + '┘'))
+        lines += [col(c, "│") + f + col(c, "│") for f in face]
+        lines.append(col(c, "└" + "─" * tw + "┘"))
         if sel is not None:
             lines = lines + [blank] if chosen else [blank] + lines
         cols.append((g, lines))
-        num += g + col('1;30;43' if chosen else '1;33', f"{i + 1:^{tw + 2}}")
-    rows = [''.join(g + ln[k] for g, ln in cols) for k in range(len(cols[0][1]))]
+        num += g + col("1;30;43" if chosen else "1;33", f"{i + 1:^{tw + 2}}")
+    rows = ["".join(g + ln[k] for g, ln in cols) for k in range(len(cols[0][1]))]
     return rows + ([num] if numbers else [])
 
 
@@ -247,38 +301,39 @@ def dora_of(ind):
 
 
 def parse_tile_code(s):
-    s = s.strip().lower().replace('発', '發')
+    s = s.strip().lower().replace("発", "發")
     if s in HONORS:
         return 27 + HONORS.index(s)
-    en = {'e': 27, 's': 28, 'w': 29, 'n': 30, 'wh': 31, 'gr': 32, 'rd': 33}
+    en = {"e": 27, "s": 28, "w": 29, "n": 30, "wh": 31, "gr": 32, "rd": 33}
     if s in en:
         return en[s]
-    if len(s) == 2 and s[0].isdigit() and s[1] in 'mpsz':
+    if len(s) == 2 and s[0].isdigit() and s[1] in "mpsz":
         n = int(s[0])
-        if s[1] == 'z':
+        if s[1] == "z":
             return 26 + n if 1 <= n <= 7 else None
-        return 'mps'.index(s[1]) * 9 + n - 1 if 1 <= n <= 9 else None
+        return "mps".index(s[1]) * 9 + n - 1 if 1 <= n <= 9 else None
     return None
 
 
 # ───────────────────────── 向聴数 ─────────────────────────
 
-@lru_cache(maxsize=None)
+
+@cache
 def _suit_opts(c):
     """数牌1色から取れる (面子数, 塔子数) の極大な組み合わせ"""
     i = next((k for k in range(9) if c[k]), None)
     if i is None:
         return ((0, 0),)
     res = set()
-    l = list(c)
+    lst = list(c)
 
     def sub(dec, dm, dt):
         for k in dec:
-            l[k] -= 1
-        for m, t in _suit_opts(tuple(l)):
+            lst[k] -= 1
+        for m, t in _suit_opts(tuple(lst)):
             res.add((m + dm, t + dt))
         for k in dec:
-            l[k] += 1
+            lst[k] += 1
 
     sub([i], 0, 0)
     if c[i] >= 2:
@@ -291,22 +346,21 @@ def _suit_opts(c):
         sub([i, i + 2], 0, 1)
     if i <= 6 and c[i + 1] and c[i + 2]:
         sub([i, i + 1, i + 2], 1, 0)
-    return tuple(x for x in res
-                 if not any(y != x and y[0] >= x[0] and y[1] >= x[1] for y in res))
+    return tuple(x for x in res if not any(y != x and y[0] >= x[0] and y[1] >= x[1] for y in res))
 
 
 def _shanten_regular(c, fixed):
     best = 8
     for p in [None] + [i for i in range(34) if c[i] >= 2]:
-        l = list(c)
+        lst = list(c)
         if p is not None:
-            l[p] -= 2
-        hm = fixed + sum(1 for x in l[27:] if x >= 3)
-        ht = sum(1 for x in l[27:] if x == 2)
+            lst[p] -= 2
+        hm = fixed + sum(1 for x in lst[27:] if x >= 3)
+        ht = sum(1 for x in lst[27:] if x == 2)
         pair = 0 if p is None else 1
-        for a in _suit_opts(tuple(l[0:9])):
-            for b in _suit_opts(tuple(l[9:18])):
-                for d in _suit_opts(tuple(l[18:27])):
+        for a in _suit_opts(tuple(lst[0:9])):
+            for b in _suit_opts(tuple(lst[9:18])):
+                for d in _suit_opts(tuple(lst[18:27])):
                     m = min(4, hm + a[0] + b[0] + d[0])
                     t = min(ht + a[1] + b[1] + d[1], 4 - m)
                     s = 8 - 2 * m - t - pair
@@ -348,6 +402,7 @@ def waits(counts, n_melds=0):
 
 # ───────────────────────── 和了判定・点数計算 ─────────────────────────
 
+
 class Meld:
     """副露 kind: chi / pon / minkan / kakan / ankan  (chi の tile は最小の牌)"""
 
@@ -356,15 +411,15 @@ class Meld:
         self.tile = tile
 
     def tiles(self):
-        if self.kind == 'chi':
+        if self.kind == "chi":
             return [self.tile, self.tile + 1, self.tile + 2]
-        return [self.tile] * (3 if self.kind == 'pon' else 4)
+        return [self.tile] * (3 if self.kind == "pon" else 4)
 
     def __str__(self):
-        if self.kind == 'ankan':
-            back = col('44', '  ') if USE_COLOR else '##'
+        if self.kind == "ankan":
+            back = col("44", "  ") if USE_COLOR else "##"
             return f"[{back}{tstr(self.tile)}{tstr(self.tile)}{back}]"
-        return '[' + ''.join(tstr(t) for t in self.tiles()) + ']'
+        return "[" + "".join(tstr(t) for t in self.tiles()) + "]"
 
 
 def _sets(c, i):
@@ -375,12 +430,12 @@ def _sets(c, i):
     out = []
     if c[i] >= 3:
         c[i] -= 3
-        out += [[('pon', i)] + r for r in _sets(c, i)]
+        out += [[("pon", i)] + r for r in _sets(c, i)]
         c[i] += 3
     if i < 27 and i % 9 <= 6 and c[i + 1] and c[i + 2]:
         for k in (i, i + 1, i + 2):
             c[k] -= 1
-        out += [[('chi', i)] + r for r in _sets(c, i)]
+        out += [[("chi", i)] + r for r in _sets(c, i)]
         for k in (i, i + 1, i + 2):
             c[k] += 1
     return out
@@ -416,208 +471,217 @@ def base_points(han, fu, yakuman=0):
 
 
 def limit_name(res):
-    if res['yakuman']:
-        return ['', '役満', 'ダブル役満', 'トリプル役満'][min(res['yakuman'], 3)]
-    han, base = res['han'], res['base']
+    if res["yakuman"]:
+        return ["", "役満", "ダブル役満", "トリプル役満"][min(res["yakuman"], 3)]
+    han, base = res["han"], res["base"]
     if han >= 13:
-        return '数え役満'
+        return "数え役満"
     if han >= 11:
-        return '三倍満'
+        return "三倍満"
     if han >= 8:
-        return '倍満'
+        return "倍満"
     if han >= 6:
-        return '跳満'
+        return "跳満"
     if base >= 2000:
-        return '満貫'
-    return ''
+        return "満貫"
+    return ""
 
 
 def evaluate(counts, melds, win_tile, ctx):
     """和了役と点数を求める。counts は和了牌を含む門前部分。役なし/和了形でなければ None"""
-    tsumo = ctx['tsumo']
-    seat, rnd = ctx['seat'], ctx['round']
+    tsumo = ctx["tsumo"]
+    seat, rnd = ctx["seat"], ctx["round"]
     allc = list(counts)
     for m in melds:
         for t in m.tiles():
             allc[t] += 1
     kinds = [t for t in range(34) if allc[t]]
-    menzen = all(m.kind == 'ankan' for m in melds)
+    menzen = all(m.kind == "ankan" for m in melds)
     suits = {t // 9 for t in kinds if t < 27}
     has_honor = any(t >= 27 for t in kinds)
-    dora_n = sum(allc[d] for d in ctx.get('dora', []))
-    ura_n = sum(allc[d] for d in ctx.get('ura', []))
+    dora_n = sum(allc[d] for d in ctx.get("dora", []))
+    ura_n = sum(allc[d] for d in ctx.get("ura", []))
 
     common = []
-    if ctx.get('riichi') == 2:
-        common.append(('ダブル立直', 2))
-    elif ctx.get('riichi'):
-        common.append(('立直', 1))
-    if ctx.get('ippatsu'):
-        common.append(('一発', 1))
+    if ctx.get("riichi") == 2:
+        common.append(("ダブル立直", 2))
+    elif ctx.get("riichi"):
+        common.append(("立直", 1))
+    if ctx.get("ippatsu"):
+        common.append(("一発", 1))
     if menzen and tsumo:
-        common.append(('門前清自摸和', 1))
-    if ctx.get('haitei'):
-        common.append(('海底摸月' if tsumo else '河底撈魚', 1))
-    if ctx.get('rinshan'):
-        common.append(('嶺上開花', 1))
-    if ctx.get('chankan'):
-        common.append(('槍槓', 1))
+        common.append(("門前清自摸和", 1))
+    if ctx.get("haitei"):
+        common.append(("海底摸月" if tsumo else "河底撈魚", 1))
+    if ctx.get("rinshan"):
+        common.append(("嶺上開花", 1))
+    if ctx.get("chankan"):
+        common.append(("槍槓", 1))
     if not any(is_yaochu(t) for t in kinds):
-        common.append(('断幺九', 1))
+        common.append(("断幺九", 1))
     if len(suits) == 1:
         if has_honor:
-            common.append(('混一色', 3 if menzen else 2))
+            common.append(("混一色", 3 if menzen else 2))
         else:
-            common.append(('清一色', 6 if menzen else 5))
+            common.append(("清一色", 6 if menzen else 5))
 
     ym_common = []
-    if ctx.get('first') and tsumo:
-        ym_common.append('天和' if ctx.get('dealer') else '地和')
+    if ctx.get("first") and tsumo:
+        ym_common.append("天和" if ctx.get("dealer") else "地和")
     if not suits:
-        ym_common.append('字一色')
+        ym_common.append("字一色")
     if all(t < 27 and t % 9 in (0, 8) for t in kinds):
-        ym_common.append('清老頭')
+        ym_common.append("清老頭")
     if all(t in GREEN for t in kinds):
-        ym_common.append('緑一色')
+        ym_common.append("緑一色")
 
     results = []
 
     def add(yaku, fu, ym):
         if ym:
-            results.append({'yakuman': len(ym), 'yaku': [(n, 13) for n in ym],
-                            'han': 13 * len(ym), 'fu': 0, 'base': 8000 * len(ym)})
+            results.append(
+                {
+                    "yakuman": len(ym),
+                    "yaku": [(n, 13) for n in ym],
+                    "han": 13 * len(ym),
+                    "fu": 0,
+                    "base": 8000 * len(ym),
+                }
+            )
             return
         if not yaku:
             return
         yaku = list(yaku)
         if dora_n:
-            yaku.append(('ドラ', dora_n))
+            yaku.append(("ドラ", dora_n))
         if ura_n:
-            yaku.append(('裏ドラ', ura_n))
+            yaku.append(("裏ドラ", ura_n))
         han = sum(h for _, h in yaku)
-        results.append({'yakuman': 0, 'yaku': yaku, 'han': han, 'fu': fu,
-                        'base': base_points(han, fu)})
+        results.append(
+            {"yakuman": 0, "yaku": yaku, "han": han, "fu": fu, "base": base_points(han, fu)}
+        )
 
     if not melds:
         # 国士無双
         if all(counts[t] for t in YAOCHU) and sum(counts) == 14 and len(kinds) == 13:
-            add([], 0, ym_common + ['国士無双'])
+            add([], 0, ym_common + ["国士無双"])
         # 九蓮宝燈
         if len(suits) == 1 and not has_honor:
             s = next(iter(suits)) * 9
             if counts[s] >= 3 and counts[s + 8] >= 3 and all(counts[s + k] for k in range(1, 8)):
-                ym_common.append('九蓮宝燈')
+                ym_common.append("九蓮宝燈")
         # 七対子
         if sum(1 for x in counts if x == 2) == 7:
-            yaku = common + [('七対子', 2)]
+            yaku = common + [("七対子", 2)]
             if all(is_yaochu(t) for t in kinds):
-                yaku.append(('混老頭', 2))
+                yaku.append(("混老頭", 2))
             add(yaku, 25, ym_common)
 
     for pair, sets in decompose(counts):
         wopts = set()
         if pair == win_tile:
-            wopts.add(('tanki', -1))
+            wopts.add(("tanki", -1))
         for idx, (k, t) in enumerate(sets):
-            if k == 'pon' and t == win_tile:
-                wopts.add(('shanpon', idx))
-            elif k == 'chi' and t <= win_tile <= t + 2:
+            if k == "pon" and t == win_tile:
+                wopts.add(("shanpon", idx))
+            elif k == "chi" and t <= win_tile <= t + 2:
                 pos = win_tile - t
                 if pos == 1:
-                    wopts.add(('kanchan', idx))
+                    wopts.add(("kanchan", idx))
                 elif (pos == 0 and t % 9 == 6) or (pos == 2 and t % 9 == 0):
-                    wopts.add(('penchan', idx))
+                    wopts.add(("penchan", idx))
                 else:
-                    wopts.add(('ryanmen', idx))
+                    wopts.add(("ryanmen", idx))
         for wait, widx in wopts:
             groups = []  # (kind, tile, 暗刻か)
             for idx, (k, t) in enumerate(sets):
-                groups.append((k, t, not (wait == 'shanpon' and idx == widx and not tsumo)))
+                groups.append((k, t, not (wait == "shanpon" and idx == widx and not tsumo)))
             for m in melds:
-                if m.kind == 'chi':
-                    groups.append(('chi', m.tile, False))
-                elif m.kind == 'pon':
-                    groups.append(('pon', m.tile, False))
+                if m.kind == "chi":
+                    groups.append(("chi", m.tile, False))
+                elif m.kind == "pon":
+                    groups.append(("pon", m.tile, False))
                 else:
-                    groups.append(('kan', m.tile, m.kind == 'ankan'))
-            chis = [t for k, t, _ in groups if k == 'chi']
-            pons = [t for k, t, _ in groups if k != 'chi']
-            anko = sum(1 for k, _, c in groups if k != 'chi' and c)
-            kans = sum(1 for k, _, _ in groups if k == 'kan')
+                    groups.append(("kan", m.tile, m.kind == "ankan"))
+            chis = [t for k, t, _ in groups if k == "chi"]
+            pons = [t for k, t, _ in groups if k != "chi"]
+            anko = sum(1 for k, _, c in groups if k != "chi" and c)
+            kans = sum(1 for k, _, _ in groups if k == "kan")
 
             ym = list(ym_common)
             if anko == 4:
-                ym.append('四暗刻')
+                ym.append("四暗刻")
             if all(d in pons for d in (31, 32, 33)):
-                ym.append('大三元')
+                ym.append("大三元")
             wp = sum(1 for t in pons if 27 <= t <= 30)
             if wp == 4:
-                ym.append('大四喜')
+                ym.append("大四喜")
             elif wp == 3 and 27 <= pair <= 30:
-                ym.append('小四喜')
+                ym.append("小四喜")
             if kans == 4:
-                ym.append('四槓子')
+                ym.append("四槓子")
             if ym:
                 add([], 0, ym)
                 continue
 
             yaku = list(common)
             yakuhai_pair = pair >= 31 or pair in (seat, rnd)
-            pinfu = menzen and len(chis) == 4 and not yakuhai_pair and wait == 'ryanmen'
+            pinfu = menzen and len(chis) == 4 and not yakuhai_pair and wait == "ryanmen"
             if pinfu:
-                yaku.append(('平和', 1))
+                yaku.append(("平和", 1))
             if menzen:
                 pk = sum(chis.count(t) // 2 for t in set(chis))
                 if pk == 2:
-                    yaku.append(('二盃口', 3))
+                    yaku.append(("二盃口", 3))
                 elif pk == 1:
-                    yaku.append(('一盃口', 1))
+                    yaku.append(("一盃口", 1))
             for t in pons:
                 if t >= 31:
-                    yaku.append((f'役牌 {HONORS[t - 27]}', 1))
+                    yaku.append((f"役牌 {HONORS[t - 27]}", 1))
                 if t == rnd:
-                    yaku.append((f'場風 {HONORS[t - 27]}', 1))
+                    yaku.append((f"場風 {HONORS[t - 27]}", 1))
                 if t == seat:
-                    yaku.append((f'自風 {HONORS[t - 27]}', 1))
-            if is_yaochu(pair) and all((t % 9 in (0, 6)) if k == 'chi' else is_yaochu(t)
-                                       for k, t, _ in groups):
+                    yaku.append((f"自風 {HONORS[t - 27]}", 1))
+            if is_yaochu(pair) and all(
+                (t % 9 in (0, 6)) if k == "chi" else is_yaochu(t) for k, t, _ in groups
+            ):
                 if chis:
                     if has_honor:
-                        yaku.append(('混全帯幺九', 2 if menzen else 1))
+                        yaku.append(("混全帯幺九", 2 if menzen else 1))
                     else:
-                        yaku.append(('純全帯幺九', 3 if menzen else 2))
+                        yaku.append(("純全帯幺九", 3 if menzen else 2))
                 elif has_honor:
-                    yaku.append(('混老頭', 2))
+                    yaku.append(("混老頭", 2))
             if any(all(s * 9 + x in chis for x in (0, 3, 6)) for s in range(3)):
-                yaku.append(('一気通貫', 2 if menzen else 1))
+                yaku.append(("一気通貫", 2 if menzen else 1))
             if any(all(s * 9 + n in chis for s in range(3)) for n in range(7)):
-                yaku.append(('三色同順', 2 if menzen else 1))
+                yaku.append(("三色同順", 2 if menzen else 1))
             if any(all(s * 9 + n in pons for s in range(3)) for n in range(9)):
-                yaku.append(('三色同刻', 2))
+                yaku.append(("三色同刻", 2))
             if not chis:
-                yaku.append(('対々和', 2))
+                yaku.append(("対々和", 2))
             if anko == 3:
-                yaku.append(('三暗刻', 2))
+                yaku.append(("三暗刻", 2))
             if kans == 3:
-                yaku.append(('三槓子', 2))
+                yaku.append(("三槓子", 2))
             if sum(1 for t in pons if t >= 31) == 2 and pair >= 31:
-                yaku.append(('小三元', 2))
+                yaku.append(("小三元", 2))
 
             if pinfu:
                 fu = 20 if tsumo else 30
             else:
                 fu = 20
                 for k, t, c in groups:
-                    if k == 'chi':
+                    if k == "chi":
                         continue
-                    f = 2 if k == 'pon' else 8
+                    f = 2 if k == "pon" else 8
                     if c:
                         f *= 2
                     if is_yaochu(t):
                         f *= 2
                     fu += f
                 fu += 2 * ((pair >= 31) + (pair == seat) + (pair == rnd))
-                if wait in ('kanchan', 'penchan', 'tanki'):
+                if wait in ("kanchan", "penchan", "tanki"):
                     fu += 2
                 if tsumo:
                     fu += 2
@@ -630,10 +694,11 @@ def evaluate(counts, melds, win_tile, ctx):
 
     if not results:
         return None
-    return max(results, key=lambda r: (r['base'], r['han'], r['fu']))
+    return max(results, key=lambda r: (r["base"], r["han"], r["fu"]))
 
 
 # ───────────────────────── プレイヤー ─────────────────────────
+
 
 class Player:
     def __init__(self, idx, name, human):
@@ -646,10 +711,10 @@ class Player:
     def new_round(self):
         self.hand = []
         self.melds = []
-        self.river = []          # [(牌, リーチ宣言牌か)]
-        self.discarded = set()   # フリテン判定用 (鳴かれた牌も含む)
+        self.river = []  # [(牌, リーチ宣言牌か)]
+        self.discarded = set()  # フリテン判定用 (鳴かれた牌も含む)
         self.n_discards = 0
-        self.riichi = 0          # 0=なし 1=立直 2=ダブル立直
+        self.riichi = 0  # 0=なし 1=立直 2=ダブル立直
         self.ippatsu = False
         self.temp_furiten = False
         self.riichi_furiten = False
@@ -663,7 +728,7 @@ class Player:
 
     @property
     def menzen(self):
-        return all(m.kind == 'ankan' for m in self.melds)
+        return all(m.kind == "ankan" for m in self.melds)
 
 
 class Quit(Exception):
@@ -672,61 +737,62 @@ class Quit(Exception):
 
 def fmt_prompt(prompt):
     """[t] のようなキー案内に色を付ける"""
-    return re.sub(r'(?<!\033)\[([^\[\]\033]+)\]', lambda m: col('1;33', f"[{m.group(1)}]"), prompt)
+    return re.sub(r"(?<!\033)\[([^\[\]\033]+)\]", lambda m: col("1;33", f"[{m.group(1)}]"), prompt)
 
 
 def read_key(fd):
     """キーを1つ読む (端末は cbreak モードにしておくこと)"""
     b = os.read(fd, 1)
-    if not b or b == b'\x04':
+    if not b or b == b"\x04":
         raise Quit
-    if b == b'\x1b':   # 矢印キーは ESC [ D / ESC [ C
-        if select.select([fd], [], [], 0.05)[0] and os.read(fd, 1) in (b'[', b'O'):
-            return {b'D': 'LEFT', b'C': 'RIGHT'}.get(os.read(fd, 1), '')
-        return ''
-    if b in (b'\r', b'\n'):
-        return 'ENTER'
-    if b in (b'\x7f', b'\x08'):
-        return 'BACK'
-    while True:         # UTF-8 の複数バイト文字 (東 など)
+    if b == b"\x1b":  # 矢印キーは ESC [ D / ESC [ C
+        if select.select([fd], [], [], 0.05)[0] and os.read(fd, 1) in (b"[", b"O"):
+            return {b"D": "LEFT", b"C": "RIGHT"}.get(os.read(fd, 1), "")
+        return ""
+    if b in (b"\r", b"\n"):
+        return "ENTER"
+    if b in (b"\x7f", b"\x08"):
+        return "BACK"
+    while True:  # UTF-8 の複数バイト文字 (東 など)
         try:
-            return b.decode('utf-8')
+            return b.decode("utf-8")
         except UnicodeDecodeError:
             if len(b) >= 4:
-                return ''
+                return ""
             b += os.read(fd, 1)
 
 
 def read(prompt):
     prompt = fmt_prompt(prompt)
     if GREEN_MAT:
-        prompt = BASE + prompt.replace('\n', '\033[K\n') + '\033[K'
+        prompt = BASE + prompt.replace("\n", "\033[K\n") + "\033[K"
     try:
         s = input(prompt).strip()
     except EOFError:
         print()
-        raise Quit
-    if s.lower() in ('q', 'quit', 'exit'):
+        raise Quit from None
+    if s.lower() in ("q", "quit", "exit"):
         raise Quit
     return s
 
 
 # ───────────────────────── ゲーム本体 ─────────────────────────
 
+
 class Game:
     # デモ用の仕込み配牌: (テンパイ形13枚, 和了牌の候補)
     RIG_RATE = 0.12
     RIGGED_HANDS = [
-        (list(YAOCHU), list(YAOCHU)),                                    # 国士無双十三面
-        ([31] * 3 + [32] * 3 + [33] * 3 + [1, 2, 17, 17], [0, 3]),       # 大三元
-        ([0] * 3 + [12] * 3 + [24] * 3 + [28] * 3 + [26], [26]),         # 四暗刻単騎
+        (list(YAOCHU), list(YAOCHU)),  # 国士無双十三面
+        ([31] * 3 + [32] * 3 + [33] * 3 + [1, 2, 17, 17], [0, 3]),  # 大三元
+        ([0] * 3 + [12] * 3 + [24] * 3 + [28] * 3 + [26], [26]),  # 四暗刻単騎
         ([19, 19, 20, 20, 21, 21, 23, 23, 23, 25, 25, 32, 32], [25, 32]),  # 緑一色
         ([27] * 3 + [28] * 3 + [29] * 3 + [30] * 2 + [13, 14], [12, 15]),  # 小四喜
         ([27] * 3 + [29] * 3 + [31] * 3 + [32] * 2 + [33] * 2, [32, 33]),  # 字一色
-        (None, None),                                                    # 九蓮宝燈
+        (None, None),  # 九蓮宝燈
     ]
-    REL = ['自分', '下家', '対面', '上家']
-    REL_EN = ['', 'right', 'across', 'left']
+    REL = ["自分", "下家", "対面", "上家"]
+    REL_EN = ["", "right", "across", "left"]
 
     def __init__(self, args):
         self.rng = random.Random(args.seed)
@@ -734,11 +800,14 @@ class Game:
         self.tsubame = args.tsubame_gaeshi and not args.demo
         self.auto = args.auto or args.demo
         if self.demo:
-            names = L(['タロウ', 'ハナコ', 'ジロウ', 'サクラ'], ['Taro', 'Hanako', 'Jiro', 'Sakura'])
+            names = L(
+                ["タロウ", "ハナコ", "ジロウ", "サクラ"], ["Taro", "Hanako", "Jiro", "Sakura"]
+            )
             self.players = [Player(i, names[i], False) for i in range(4)]
         else:
-            self.players = [Player(0, L('あなた', 'You'), not args.auto)] + \
-                           [Player(i, f'CPU{i}', False) for i in (1, 2, 3)]
+            self.players = [Player(0, L("あなた", "You"), not args.auto)] + [
+                Player(i, f"CPU{i}", False) for i in (1, 2, 3)
+            ]
         self.n_winds = 2 if args.hanchan else 1
         tty = sys.stdout.isatty()
         if self.demo:
@@ -763,7 +832,7 @@ class Game:
             self.show_board()
             self.wait(1)
             return
-        print(' ' + col(FRAME, '▸') + ' ' + msg)
+        print(" " + col(FRAME, "▸") + " " + msg)
         if self.delay:
             sys.stdout.flush()
             time.sleep(self.delay)
@@ -776,13 +845,13 @@ class Game:
 
     def cls(self):
         if self.clear:
-            print('\033[2J\033[H', end='')
+            print("\033[2J\033[H", end="")
         else:
             print()
 
     def pause(self):
         if not self.auto:
-            read(L('\n[Enter] で次へ > ', '\n[Enter] to continue > '))
+            read(L("\n[Enter] で次へ > ", "\n[Enter] to continue > "))
 
     def seat_wind(self, p):
         return 27 + (p.idx - self.dealer) % 4
@@ -795,13 +864,13 @@ class Game:
         return t >= 31 or t == self.seat_wind(p) or t == 27 + self.round_wind
 
     def dora_inds(self):
-        return self.dead[4:4 + self.n_dora]
+        return self.dead[4 : 4 + self.n_dora]
 
     def dora_tiles(self):
         return [dora_of(t) for t in self.dora_inds()]
 
     def ura_tiles(self):
-        return [dora_of(t) for t in self.dead[9:9 + self.n_dora]]
+        return [dora_of(t) for t in self.dead[9 : 9 + self.n_dora]]
 
     def visible(self, p):
         """p から見えている牌の枚数"""
@@ -819,48 +888,62 @@ class Game:
     # ── 表示 ──
 
     def wind_badge(self, p):
-        w = L(HONORS, 'ESWN')[self.seat_wind(p) - 27]
+        w = L(HONORS, "ESWN")[self.seat_wind(p) - 27]
         if not USE_COLOR:
             return f"[{w}]"
-        return col('1;97;41' if p.idx == self.dealer else '1;97;44', f" {w} ")
+        return col("1;97;41" if p.idx == self.dealer else "1;97;44", f" {w} ")
 
     def round_name(self):
-        return L(f"{WINDS[self.round_wind]}{self.kyoku + 1}局 {self.honba}本場",
-                 f"{HONOR_NAMES_EN[self.round_wind]} {self.kyoku + 1}, {self.honba} honba")
+        return L(
+            f"{WINDS[self.round_wind]}{self.kyoku + 1}局 {self.honba}本場",
+            f"{HONOR_NAMES_EN[self.round_wind]} {self.kyoku + 1}, {self.honba} honba",
+        )
 
     def show_board(self, keep=False):
         if self.demo and self.clear:
-            print('\033[H', end='')   # ちらつかないよう、消さずに上書きする
+            print("\033[H", end="")  # ちらつかないよう、消さずに上書きする
         else:
             self.cls()
-        bar = col(FRAME, ' │ ')
-        rows = [col('1', self.round_name()) + bar + L(f"供託 {self.kyotaku}本", f"Sticks {self.kyotaku}") + bar +
-                L('残り ', 'Wall ') + col('1', str(len(self.live))) + L('枚', '') + bar +
-                L('ドラ表示 ', 'Dora ind. ') + tiles_str(self.dora_inds())]
+        bar = col(FRAME, " │ ")
+        rows = [
+            col("1", self.round_name())
+            + bar
+            + L(f"供託 {self.kyotaku}本", f"Sticks {self.kyotaku}")
+            + bar
+            + L("残り ", "Wall ")
+            + col("1", str(len(self.live)))
+            + L("枚", "")
+            + bar
+            + L("ドラ表示 ", "Dora ind. ")
+            + tiles_str(self.dora_inds())
+        ]
         for i in (3, 2, 1, 0):
             p = self.players[i]
-            rows.append('=' if i == 3 else '-')
-            name = col('1;36', p.name) if i == 0 and not self.demo else col('1', p.name)
-            rel = '' if self.demo else L(self.REL, self.REL_EN)[i]
+            rows.append("=" if i == 3 else "-")
+            name = col("1;36", p.name) if i == 0 and not self.demo else col("1", p.name)
+            rel = "" if self.demo else L(self.REL, self.REL_EN)[i]
             left = f"{self.wind_badge(p)} {name} {col('2', rel)}"
             if p.riichi:
-                left += '  ' + col('1;97;45', L(' リーチ ', ' RIICHI '))
-            rows.append(lr(left, col('1;33', f"{p.score:,}") + L(' 点', ' pts')))
+                left += "  " + col("1;97;45", L(" リーチ ", " RIICHI "))
+            rows.append(lr(left, col("1;33", f"{p.score:,}") + L(" 点", " pts")))
             if self.demo:
-                rows.append(L('  手牌 ', '  Hand      ') + tiles_str(sorted(p.hand)))
+                rows.append(L("  手牌 ", "  Hand      ") + tiles_str(sorted(p.hand)))
             river = [tstr(t, r) for t, r in p.river]
-            head = L('  河   ', '  Discards  ') if self.demo else L('  河  ', '  Discards  ')
+            head = L("  河   ", "  Discards  ") if self.demo else L("  河  ", "  Discards  ")
             for k in range(0, max(1, len(river)), 12):
-                rows.append((head if k == 0 else ' ' * wlen(head)) + ' '.join(river[k:k + 12]))
+                rows.append((head if k == 0 else " " * wlen(head)) + " ".join(river[k : k + 12]))
             if p.melds:
-                rows.append(L('  副露 ', '  Melds     ') + ' '.join(str(m) for m in p.melds))
-        draw_box(rows, title=L('麻 雀', 'MAHJONG'))
+                rows.append(L("  副露 ", "  Melds     ") + " ".join(str(m) for m in p.melds))
+        draw_box(rows, title=L("麻 雀", "MAHJONG"))
         if self.demo:
-            draw_box(self.events[-4:], title=L('直前の動き', 'Recent moves'), double=False)
-            print(col('2', L(' デモ対局中  Ctrl+C で終了', ' Demo mode  press Ctrl+C to quit')), end='')
-            print('\033[K\033[J' if self.clear else '')
+            draw_box(self.events[-4:], title=L("直前の動き", "Recent moves"), double=False)
+            print(
+                col("2", L(" デモ対局中  Ctrl+C で終了", " Demo mode  press Ctrl+C to quit")),
+                end="",
+            )
+            print("\033[K\033[J" if self.clear else "")
         elif self.events:
-            draw_box(self.events[-8:], title=L('直前の動き', 'Recent moves'), double=False)
+            draw_box(self.events[-8:], title=L("直前の動き", "Recent moves"), double=False)
             if not keep:
                 self.events = []
 
@@ -872,14 +955,19 @@ class Game:
         return disp
 
     def show_hand(self, p, hint=False, sel=None):
-        rows = big_tiles(self.hand_display(p), gap_before_last=p.drawn is not None,
-                         dora=self.dora_tiles(), sel=sel)
+        rows = big_tiles(
+            self.hand_display(p),
+            gap_before_last=p.drawn is not None,
+            dora=self.dora_tiles(),
+            sel=sel,
+        )
         if hint:
             h = self.hint_rows(p)
             if h:
-                rows += ['-'] + h
-        title = L('あなたの手牌', 'Your hand') + \
-            (L('  (右端がツモ牌)', '  (rightmost = drawn tile)') if p.drawn is not None else '')
+                rows += ["-"] + h
+        title = L("あなたの手牌", "Your hand") + (
+            L("  (右端がツモ牌)", "  (rightmost = drawn tile)") if p.drawn is not None else ""
+        )
         draw_box(rows, title=title, double=False)
 
     def hint_rows(self, p):
@@ -896,20 +984,29 @@ class Game:
                 tenpai.append((t, w, sum(4 - vis[x] for x in w)))
             c[t] += 1
         if best == 0:
-            rows = [col('1;32', L('テンパイ', 'Tenpai'))]
+            rows = [col("1;32", L("テンパイ", "Tenpai"))]
             for t, w, n in tenpai:
-                rows.append(L(f"  {tstr(t)} 切り → 待ち {tiles_str(w)}  (残り{n}枚)",
-                              f"  discard {tstr(t)} → wait {tiles_str(w)}  ({n} left)"))
+                rows.append(
+                    L(
+                        f"  {tstr(t)} 切り → 待ち {tiles_str(w)}  (残り{n}枚)",
+                        f"  discard {tstr(t)} → wait {tiles_str(w)}  ({n} left)",
+                    )
+                )
             return rows
         if best > 0:
-            return [L(f"ヒント: {col('1;36', str(best))} 向聴",
-                      f"Hint: {col('1;36', str(best))}-shanten")]
+            return [
+                L(
+                    f"ヒント: {col('1;36', str(best))} 向聴",
+                    f"Hint: {col('1;36', str(best))}-shanten",
+                )
+            ]
         return []
+
     # ── 配牌 ──
 
     def deal(self):
         tiles = [t for t in range(34) for _ in range(4)]
-        rig = None   # 仕込み: (対象者, 配牌13枚, [(何回目のツモか, 牌), ...])
+        rig = None  # 仕込み: (対象者, 配牌13枚, [(何回目のツモか, 牌), ...])
         if self.tsubame or (self.demo and self.rng.random() < self.RIG_RATE):
             hand, wins = self.rng.choice(self.RIGGED_HANDS)
             if hand is None:  # 九蓮宝燈 (色はランダム)
@@ -939,7 +1036,7 @@ class Game:
                 # デモ: 誰かに役満テンパイの配牌を入れ、数巡先のツモに和了牌を置く
                 rig = (self.rng.randrange(4), hand, [(self.rng.randint(2, 7), win)])
         self.rng.shuffle(tiles)
-        self.dead = tiles[:14]   # [0:4]嶺上牌 [4:9]ドラ表示 [9:14]裏ドラ表示
+        self.dead = tiles[:14]  # [0:4]嶺上牌 [4:9]ドラ表示 [9:14]裏ドラ表示
         self.live = tiles[14:]
         self.n_dora = 1
         self.n_kans = 0
@@ -953,7 +1050,7 @@ class Game:
             else:
                 p.hand = sorted(self.live.pop() for _ in range(13))
         if rig:
-            for k, t in rig[2]:   # k回目(0始まり)のツモ番に牌を置く。手前の牌から順に差し込む
+            for k, t in rig[2]:  # k回目(0始まり)のツモ番に牌を置く。手前の牌から順に差し込む
                 n = (rig[0] - self.dealer) % 4 + 4 * k
                 self.live.insert(len(self.live) - n, t)
 
@@ -964,14 +1061,18 @@ class Game:
         if not tsumo:
             c[tile] += 1
         ctx = {
-            'tsumo': tsumo, 'riichi': p.riichi, 'ippatsu': p.ippatsu,
-            'haitei': not self.live and not rinshan and not chankan,
-            'rinshan': rinshan, 'chankan': chankan,
-            'seat': self.seat_wind(p), 'round': 27 + self.round_wind,
-            'first': tsumo and self.no_calls and p.n_discards == 0 and not rinshan,
-            'dealer': p.idx == self.dealer,
-            'dora': self.dora_tiles(),
-            'ura': self.ura_tiles() if p.riichi else [],
+            "tsumo": tsumo,
+            "riichi": p.riichi,
+            "ippatsu": p.ippatsu,
+            "haitei": not self.live and not rinshan and not chankan,
+            "rinshan": rinshan,
+            "chankan": chankan,
+            "seat": self.seat_wind(p),
+            "round": 27 + self.round_wind,
+            "first": tsumo and self.no_calls and p.n_discards == 0 and not rinshan,
+            "dealer": p.idx == self.dealer,
+            "dora": self.dora_tiles(),
+            "ura": self.ura_tiles() if p.riichi else [],
         }
         return evaluate(c, p.melds, tile, ctx)
 
@@ -987,11 +1088,14 @@ class Game:
             return True
         self.show_board()
         self.show_hand(q)
-        s = read(L(f" {self.label(discarder)} の {tstr(tile)} でロンできます。"
-                   f" [r]ロン  [Enter]見逃し > ",
-                   f" You can ron {tstr(tile)} from {self.label(discarder)}."
-                   f" [r]Ron  [Enter]Pass > "))
-        return s.lower() in ('r', 'y', 'ron', 'ロン')
+        s = read(
+            L(
+                f" {self.label(discarder)} の {tstr(tile)} でロンできます。"
+                f" [r]ロン  [Enter]見逃し > ",
+                f" You can ron {tstr(tile)} from {self.label(discarder)}. [r]Ron  [Enter]Pass > ",
+            )
+        )
+        return s.lower() in ("r", "y", "ron", "ロン")
 
     def check_ron(self, turn, tile, chankan=False):
         """他家のロンを上家取りで確認。(和了者, 結果) か None"""
@@ -1011,8 +1115,11 @@ class Game:
 
     def do_win(self, w, loser, tile, res):
         dealer_win = w.idx == self.dealer
-        base = res['base']
-        up = lambda x: -(-x // 100) * 100
+        base = res["base"]
+
+        def up(x):
+            return -(-x // 100) * 100
+
         delta = [0] * 4
         if loser is not None:
             pay = up(base * (6 if dealer_win else 4)) + 300 * self.honba
@@ -1038,49 +1145,77 @@ class Game:
         hand = sorted(w.hand)
         if loser is None:
             hand.remove(tile)
-        rows = [lr(col('1;33', L(f"{self.label(w)} の和了！", f"{self.label(w)} wins!")),
-                   '' if loser is None else L('放銃: ', 'Dealt in: ') + self.label(loser)), '-']
-        tl = big_tiles(hand + [tile], gap_before_last=True, numbers=False,
-                       dora=self.dora_tiles() + (self.ura_tiles() if w.riichi else []))
+        rows = [
+            lr(
+                col("1;33", L(f"{self.label(w)} の和了！", f"{self.label(w)} wins!")),
+                "" if loser is None else L("放銃: ", "Dealt in: ") + self.label(loser),
+            ),
+            "-",
+        ]
+        tl = big_tiles(
+            hand + [tile],
+            gap_before_last=True,
+            numbers=False,
+            dora=self.dora_tiles() + (self.ura_tiles() if w.riichi else []),
+        )
         rows += tl
         if w.melds:
-            rows.append(L('副露 ', 'Melds ') + ' '.join(str(m) for m in w.melds))
-        line = L('ドラ表示 ', 'Dora ind. ') + tiles_str(self.dora_inds())
+            rows.append(L("副露 ", "Melds ") + " ".join(str(m) for m in w.melds))
+        line = L("ドラ表示 ", "Dora ind. ") + tiles_str(self.dora_inds())
         if w.riichi:
-            line += L('    裏ドラ表示 ', '    Ura ind. ') + tiles_str(self.dead[9:9 + self.n_dora])
-        rows += [line, '-']
-        for name, han in res['yaku']:
-            rows.append('  ' + pad(yaku_name(name), 26) +
-                        ('' if res['yakuman'] else col('1', f"{han:>2} " + L('翻', 'han'))))
-        rows.append('-')
+            line += L("    裏ドラ表示 ", "    Ura ind. ") + tiles_str(
+                self.dead[9 : 9 + self.n_dora]
+            )
+        rows += [line, "-"]
+        for name, han in res["yaku"]:
+            rows.append(
+                "  "
+                + pad(yaku_name(name), 26)
+                + ("" if res["yakuman"] else col("1", f"{han:>2} " + L("翻", "han")))
+            )
+        rows.append("-")
         ln = yaku_name(limit_name(res))
-        if res['yakuman']:
-            rows.append(lr(col('1;35', ln), col('1;33', pts)))
+        if res["yakuman"]:
+            rows.append(lr(col("1;35", ln), col("1;33", pts)))
         else:
-            rows.append(lr(L(f"{res['fu']}符 {res['han']}翻  ", f"{res['fu']} fu {res['han']} han  ") +
-                           col('1;35', ln), col('1;33', pts)))
-        rows += ['='] + self.apply_delta(delta)
+            rows.append(
+                lr(
+                    L(f"{res['fu']}符 {res['han']}翻  ", f"{res['fu']} fu {res['han']} han  ")
+                    + col("1;35", ln),
+                    col("1;33", pts),
+                )
+            )
+        rows += ["="] + self.apply_delta(delta)
         if self.demo:
-            if res['yakuman']:
+            if res["yakuman"]:
                 self.yakuman_flash(res)
             self.cls()
         else:
             print()
-        draw_box(rows, title=L('ツモ', 'TSUMO') if loser is None else L('ロン', 'RON'))
-        self.wait(14 if res['yakuman'] else 8)
+        draw_box(rows, title=L("ツモ", "TSUMO") if loser is None else L("ロン", "RON"))
+        self.wait(14 if res["yakuman"] else 8)
         return dealer_win
 
     def yakuman_flash(self, res):
         """デモ用: 役満の演出"""
-        names = '  '.join(yaku_name(n) for n, _ in res['yaku'])
-        big = L('役      満', 'Y A K U M A N')
+        names = "  ".join(yaku_name(n) for n, _ in res["yaku"])
+        big = L("役      満", "Y A K U M A N")
         for k in range(10 if self.delay else 1):
-            c = ('1;33', '1;31', '1;35', '1;36')[k % 4]
+            c = ("1;33", "1;31", "1;35", "1;36")[k % 4]
             self.cls()
-            print('\n' * 4)
-            deco = col(c, ('◆ ◇ ' if k % 2 else '◇ ◆ ') * 17)
-            draw_box([deco, '', pad(col(c, big), W - 2, '^'), '',
-                      pad(col('1', names), W - 2, '^'), '', deco])
+            print("\n" * 4)
+            deco = col(c, ("◆ ◇ " if k % 2 else "◇ ◆ ") * 17)
+            draw_box(
+                [
+                    deco,
+                    "",
+                    pad(col(c, big), W - 2, "^"),
+                    "",
+                    pad(col("1", names), W - 2, "^"),
+                    "",
+                    deco,
+                ]
+            )
             if self.delay:
                 sys.stdout.flush()
                 time.sleep(0.25)
@@ -1091,9 +1226,11 @@ class Game:
         for p in self.players:
             p.score += delta[p.idx]
             d = delta[p.idx]
-            ds = col('1;32' if d > 0 else '1;31', f"{d:+,}") if d else ''
-            rows.append(f"{self.wind_badge(p)} {pad(p.name, 8)}"
-                        f"{pad(format(p.score, ','), 9, '>')}{L(' 点', ' pts')}  {ds}")
+            ds = col("1;32" if d > 0 else "1;31", f"{d:+,}") if d else ""
+            rows.append(
+                f"{self.wind_badge(p)} {pad(p.name, 8)}"
+                f"{pad(format(p.score, ','), 9, '>')}{L(' 点', ' pts')}  {ds}"
+            )
         return rows
 
     def ryuukyoku(self):
@@ -1103,12 +1240,17 @@ class Game:
         for p in self.players:
             head = f"{self.wind_badge(p)} {pad(p.name, 8)}"
             if p in tenpai:
-                rows.append(head + col('1;32', L('テンパイ', 'Tenpai')) + L('  待ち ', '  wait ') +
-                            tiles_str(waits(p.counts(), len(p.melds))))
-                rows.append('      ' + tiles_str(sorted(p.hand)) +
-                            ''.join(' ' + str(m) for m in p.melds))
+                rows.append(
+                    head
+                    + col("1;32", L("テンパイ", "Tenpai"))
+                    + L("  待ち ", "  wait ")
+                    + tiles_str(waits(p.counts(), len(p.melds)))
+                )
+                rows.append(
+                    "      " + tiles_str(sorted(p.hand)) + "".join(" " + str(m) for m in p.melds)
+                )
             else:
-                rows.append(head + col('2', L('ノーテン', 'Noten')))
+                rows.append(head + col("2", L("ノーテン", "Noten")))
         delta = [0] * 4
         if 0 < len(tenpai) < 4:
             for p in self.players:
@@ -1116,22 +1258,23 @@ class Game:
                     delta[p.idx] = 3000 // len(tenpai)
                 else:
                     delta[p.idx] = -3000 // (4 - len(tenpai))
-        rows += ['='] + self.apply_delta(delta)
+        rows += ["="] + self.apply_delta(delta)
         self.cls() if self.demo else print()
-        draw_box(rows, title=L('流 局', 'DRAW'))
+        draw_box(rows, title=L("流 局", "DRAW"))
         self.wait(6)
         return self.players[self.dealer] in tenpai
+
     # ── 手番の選択肢 ──
 
     def turn_options(self, p, drew, rinshan):
         c = p.counts()
         nm = len(p.melds)
-        o = {'tsumo': None, 'shape': False, 'riichi': [], 'ankan': [], 'kakan': []}
+        o = {"tsumo": None, "shape": False, "riichi": [], "ankan": [], "kakan": []}
         if not drew:
             return o
         if shanten(c, nm) == -1:
-            o['shape'] = True
-            o['tsumo'] = self.evaluate_win(p, p.drawn, True, rinshan=rinshan)
+            o["shape"] = True
+            o["tsumo"] = self.evaluate_win(p, p.drawn, True, rinshan=rinshan)
         if self.live and self.n_kans < 4:
             for t in sorted(set(p.hand)):
                 if c[t] != 4:
@@ -1146,14 +1289,14 @@ class Game:
                     after[t] = 0
                     if waits(before, nm) != waits(after, nm + 1):
                         continue
-                o['ankan'].append(t)
+                o["ankan"].append(t)
             if not p.riichi:
-                o['kakan'] = [m.tile for m in p.melds if m.kind == 'pon' and c[m.tile]]
+                o["kakan"] = [m.tile for m in p.melds if m.kind == "pon" and c[m.tile]]
         if p.menzen and not p.riichi and p.score >= 1000 and len(self.live) >= 4:
             for t in sorted(set(p.hand)):
                 c[t] -= 1
                 if shanten(c, nm) == 0:
-                    o['riichi'].append(t)
+                    o["riichi"].append(t)
                 c[t] += 1
         return o
 
@@ -1171,12 +1314,12 @@ class Game:
     def read_select(self, p, menu, notes, sel):
         """矢印キーで牌を選びながら1行読む。(入力, 選択位置) を返し、Enter だけなら入力は None"""
         n = len(p.hand)
-        buf = ''
+        buf = ""
         prompt = fmt_prompt(menu)
         fd = sys.stdin.fileno()
         old = termios.tcgetattr(fd)
         try:
-            tty.setcbreak(fd, termios.TCSANOW)   # 先行入力を捨てない
+            tty.setcbreak(fd, termios.TCSANOW)  # 先行入力を捨てない
             redraw = True
             while True:
                 if redraw:
@@ -1185,23 +1328,23 @@ class Game:
                     for x in notes:
                         print(x)
                     redraw = False
-                print('\r' + prompt + buf + '\033[K', end='')
+                print("\r" + prompt + buf + "\033[K", end="")
                 sys.stdout.flush()
                 k = read_key(fd)
-                if k in ('LEFT', 'RIGHT'):
-                    sel = (sel + (1 if k == 'RIGHT' else -1)) % n
+                if k in ("LEFT", "RIGHT"):
+                    sel = (sel + (1 if k == "RIGHT" else -1)) % n
                     redraw = True
-                elif k == 'ENTER':
+                elif k == "ENTER":
                     print()
                     break
-                elif k == 'BACK':
+                elif k == "BACK":
                     buf = buf[:-1]
                 elif k and k.isprintable():
                     buf += k
         finally:
             termios.tcsetattr(fd, termios.TCSADRAIN, old)
         buf = buf.strip()
-        if buf.lower() in ('q', 'quit', 'exit'):
+        if buf.lower() in ("q", "quit", "exit"):
             raise Quit
         return buf or None, sel
 
@@ -1215,40 +1358,57 @@ class Game:
         if p.riichi:
             self.show_board()
             self.show_hand(p)
-            if o['tsumo'] and read(L(' ツモ和了できます。 [t]ツモ  [Enter]見逃し > ',
-                                   ' You can win by tsumo. [t]Tsumo  [Enter]Pass > ')).lower() in ('t', 'y'):
-                return ('tsumo',)
-            if o['ankan'] and read(L(f" {tstr(o['ankan'][0])} を暗槓しますか？ [k]カン  [Enter]しない > ",
-                                   f" Declare a closed kan of {tstr(o['ankan'][0])}? [k]Kan  [Enter]No > ")).lower() in ('k', 'y'):
-                return ('ankan', o['ankan'][0])
-            self.log(L(' リーチ中 → ツモ切り ', ' In riichi → discarding drawn tile ') + tstr(p.drawn))
-            return ('discard', p.drawn, False)
+            if o["tsumo"] and read(
+                L(
+                    " ツモ和了できます。 [t]ツモ  [Enter]見逃し > ",
+                    " You can win by tsumo. [t]Tsumo  [Enter]Pass > ",
+                )
+            ).lower() in ("t", "y"):
+                return ("tsumo",)
+            if o["ankan"] and read(
+                L(
+                    f" {tstr(o['ankan'][0])} を暗槓しますか？ [k]カン  [Enter]しない > ",
+                    f" Declare a closed kan of {tstr(o['ankan'][0])}? [k]Kan  [Enter]No > ",
+                )
+            ).lower() in ("k", "y"):
+                return ("ankan", o["ankan"][0])
+            self.log(
+                L(" リーチ中 → ツモ切り ", " In riichi → discarding drawn tile ") + tstr(p.drawn)
+            )
+            return ("discard", p.drawn, False)
         # 矢印キーで選べるのは、画面を描き直せる端末で対話しているときだけ
         keys = bool(termios) and self.clear and sys.stdin.isatty()
         warn = []
-        if o['shape'] and not o['tsumo']:
-            warn = [col('1;31', L(' ※ 和了形ですが役がないため和了できません',
-                                  ' * Complete hand, but no yaku - you cannot win with it'))]
-        kans = [('ankan', t) for t in o['ankan']] + [('kakan', t) for t in o['kakan']]
+        if o["shape"] and not o["tsumo"]:
+            warn = [
+                col(
+                    "1;31",
+                    L(
+                        " ※ 和了形ですが役がないため和了できません",
+                        " * Complete hand, but no yaku - you cannot win with it",
+                    ),
+                )
+            ]
+        kans = [("ankan", t) for t in o["ankan"]] + [("kakan", t) for t in o["kakan"]]
         if keys:
-            menu = L(' [←→/番号]牌を選ぶ  [Enter]打牌', ' [←→/#]Pick  [Enter]Discard')
+            menu = L(" [←→/番号]牌を選ぶ  [Enter]打牌", " [←→/#]Pick  [Enter]Discard")
         else:
-            menu = L(' [番号]打牌', ' [number]Discard')
+            menu = L(" [番号]打牌", " [number]Discard")
             if p.drawn is not None:
-                menu += L('  [Enter]ツモ切り', '  [Enter]Discard drawn')
-        if o['tsumo']:
-            menu += L('  [t]ツモ', '  [t]Tsumo')
-        if o['riichi']:
-            menu += L('  [r]リーチ', '  [r]Riichi')
+                menu += L("  [Enter]ツモ切り", "  [Enter]Discard drawn")
+        if o["tsumo"]:
+            menu += L("  [t]ツモ", "  [t]Tsumo")
+        if o["riichi"]:
+            menu += L("  [r]リーチ", "  [r]Riichi")
         if kans:
-            menu += L('  [k]カン', '  [k]Kan')
-        menu += L('  [q]終了 > ', '  [q]Quit > ')
+            menu += L("  [k]カン", "  [k]Kan")
+        menu += L("  [q]終了 > ", "  [q]Quit > ")
         if not keys:
             self.show_board()
             self.show_hand(p, hint=True)
             for x in warn:
                 print(x)
-        sel = len(p.hand) - 1   # 初期位置は右端 (ツモ牌)
+        sel = len(p.hand) - 1  # 初期位置は右端 (ツモ牌)
         note = []
 
         def say(msg):
@@ -1263,69 +1423,92 @@ class Game:
                 s, sel = self.read_select(p, menu, warn + note, sel)
                 note = []
                 if s is None:
-                    return ('discard', self.hand_display(p)[sel], False)
+                    return ("discard", self.hand_display(p)[sel], False)
             else:
                 s = read(menu)
                 if not s and p.drawn is not None:
-                    return ('discard', p.drawn, False)
+                    return ("discard", p.drawn, False)
             cmd = s.lower()
-            if cmd == 't' and o['tsumo']:
-                return ('tsumo',)
-            if cmd.startswith('r') and o['riichi']:
+            if cmd == "t" and o["tsumo"]:
+                return ("tsumo",)
+            if cmd.startswith("r") and o["riichi"]:
                 rest = s[1:].strip()
                 if not rest:
-                    print(L('   リーチ可能な打牌: ', '   Riichi discards: ') + tiles_str(o['riichi']))
-                    rest = read(L('   リーチ宣言牌 (番号 / Enterで取消) > ',
-                                  '   Tile to discard for riichi (number / Enter to cancel) > '))
+                    print(
+                        L("   リーチ可能な打牌: ", "   Riichi discards: ") + tiles_str(o["riichi"])
+                    )
+                    rest = read(
+                        L(
+                            "   リーチ宣言牌 (番号 / Enterで取消) > ",
+                            "   Tile to discard for riichi (number / Enter to cancel) > ",
+                        )
+                    )
                     if not rest:
                         continue
                 t = self.pick_tile(p, rest)
-                if t in o['riichi']:
-                    return ('discard', t, True)
-                say(L('   その牌ではリーチできません', '   You cannot declare riichi with that tile'))
+                if t in o["riichi"]:
+                    return ("discard", t, True)
+                say(
+                    L(
+                        "   その牌ではリーチできません",
+                        "   You cannot declare riichi with that tile",
+                    )
+                )
                 continue
-            if cmd == 'k' and kans:
+            if cmd == "k" and kans:
                 if len(kans) == 1:
                     return kans[0]
                 for i, (_, t) in enumerate(kans):
                     print(f"   {i + 1}: {tstr(t)}")
-                r = read(L('   どれをカンしますか (Enterで取消) > ', '   Which kan? (Enter to cancel) > '))
+                r = read(
+                    L(
+                        "   どれをカンしますか (Enterで取消) > ",
+                        "   Which kan? (Enter to cancel) > ",
+                    )
+                )
                 if r.isdigit() and 1 <= int(r) <= len(kans):
                     return kans[int(r) - 1]
                 continue
             t = self.pick_tile(p, s)
             if t is not None:
-                return ('discard', t, False)
-            say(L('   入力が正しくありません (例: 3 または 5p)', '   Invalid input (e.g. 3 or 5p)'))
+                return ("discard", t, False)
+            say(L("   入力が正しくありません (例: 3 または 5p)", "   Invalid input (e.g. 3 or 5p)"))
 
     def human_call(self, q, discarder, d, can_pon, can_kan, chi_opts):
         self.show_board()
         self.show_hand(q)
-        menu = L(f" {self.label(discarder)} の打牌 {tstr(d)} を鳴けます。",
-                 f" You can call {tstr(d)} from {self.label(discarder)}.")
+        menu = L(
+            f" {self.label(discarder)} の打牌 {tstr(d)} を鳴けます。",
+            f" You can call {tstr(d)} from {self.label(discarder)}.",
+        )
         if can_pon:
-            menu += L(' [p]ポン', ' [p]Pon')
+            menu += L(" [p]ポン", " [p]Pon")
         if can_kan:
-            menu += L(' [k]カン', ' [k]Kan')
+            menu += L(" [k]カン", " [k]Kan")
         if chi_opts:
-            menu += L(' [c]チー', ' [c]Chi')
-        menu += L(' [Enter]スルー > ', ' [Enter]Pass > ')
+            menu += L(" [c]チー", " [c]Chi")
+        menu += L(" [Enter]スルー > ", " [Enter]Pass > ")
         while True:
             s = read(menu).lower()
-            if not s or s == 'n':
+            if not s or s == "n":
                 return None
-            if s == 'p' and can_pon:
-                return ('pon', [d, d])
-            if s == 'k' and can_kan:
-                return ('minkan', [d, d, d])
-            if s == 'c' and chi_opts:
+            if s == "p" and can_pon:
+                return ("pon", [d, d])
+            if s == "k" and can_kan:
+                return ("minkan", [d, d, d])
+            if s == "c" and chi_opts:
                 if len(chi_opts) == 1:
-                    return ('chi', list(chi_opts[0]))
+                    return ("chi", list(chi_opts[0]))
                 for i, (a, b) in enumerate(chi_opts):
-                    print(f"   {i + 1}: {tstr(a)} {tstr(b)}" + L(' で鳴く', ''))
-                r = read(L('   どの形でチーしますか (Enterで取消) > ', '   Which tiles? (Enter to cancel) > '))
+                    print(f"   {i + 1}: {tstr(a)} {tstr(b)}" + L(" で鳴く", ""))
+                r = read(
+                    L(
+                        "   どの形でチーしますか (Enterで取消) > ",
+                        "   Which tiles? (Enter to cancel) > ",
+                    )
+                )
                 if r.isdigit() and 1 <= int(r) <= len(chi_opts):
-                    return ('chi', list(chi_opts[int(r) - 1]))
+                    return ("chi", list(chi_opts[int(r) - 1]))
 
     # ── CPU の思考 ──
 
@@ -1362,19 +1545,20 @@ class Game:
         return best[3]
 
     def cpu_turn(self, p, drew, o):
-        if o['tsumo']:
-            return ('tsumo',)
+        if o["tsumo"]:
+            return ("tsumo",)
         if p.riichi:
-            return ('discard', p.drawn, False)
+            return ("discard", p.drawn, False)
         t = self.cpu_choose_discard(p)
-        return ('discard', t, t in o['riichi'])
+        return ("discard", t, t in o["riichi"])
 
     def cpu_call(self, q, d, can_pon, chi_opts):
         nm = len(q.melds)
         cur = shanten(q.counts(), nm)
         c0 = q.counts()
-        secure = any(m.kind != 'chi' and self.is_yakuhai(q, m.tile) for m in q.melds) or \
-            any(c0[t] >= 3 and self.is_yakuhai(q, t) for t in range(27, 34))
+        secure = any(m.kind != "chi" and self.is_yakuhai(q, m.tile) for m in q.melds) or any(
+            c0[t] >= 3 and self.is_yakuhai(q, t) for t in range(27, 34)
+        )
 
         def after(remove):
             c = q.counts()
@@ -1392,12 +1576,12 @@ class Game:
         if can_pon and (secure or self.is_yakuhai(q, d)):
             s = after([d, d])
             if s < cur:
-                best = (s, 'pon', [d, d])
+                best = (s, "pon", [d, d])
         if chi_opts and secure:
             for a, b in chi_opts:
                 s = after([a, b])
                 if s < cur and (best is None or s < best[0]):
-                    best = (s, 'chi', [a, b])
+                    best = (s, "chi", [a, b])
         return best[1:] if best else None
 
     # ── 鳴き ──
@@ -1408,7 +1592,7 @@ class Game:
         n = d % 9
         res = []
         for a, b in ((-2, -1), (-1, 1), (1, 2)):
-            if 0 <= n + a and n + b <= 8 and d + a in q.hand and d + b in q.hand:
+            if n + a >= 0 and n + b <= 8 and d + a in q.hand and d + b in q.hand:
                 res.append((d + a, d + b))
         return res
 
@@ -1445,7 +1629,7 @@ class Game:
         self.n_dora += 1
         if self.live:
             self.live.pop(0)
-        self.log(L('新ドラ表示: ', 'New dora indicator: ') + tiles_str(self.dora_inds()))
+        self.log(L("新ドラ表示: ", "New dora indicator: ") + tiles_str(self.dora_inds()))
 
     # ── 1局 ──
 
@@ -1455,8 +1639,17 @@ class Game:
         self.last_draw = False
         self.events = []
         self.cls() if self.demo else print()
-        draw_box([pad(col('1', self.round_name()) + L('    親: ', '    Dealer: ') + self.players[self.dealer].name,
-                      W - 2, '^')])
+        draw_box(
+            [
+                pad(
+                    col("1", self.round_name())
+                    + L("    親: ", "    Dealer: ")
+                    + self.players[self.dealer].name,
+                    W - 2,
+                    "^",
+                )
+            ]
+        )
         turn = self.dealer
         drew, rinshan = True, False
         while True:
@@ -1470,19 +1663,19 @@ class Game:
             o = self.turn_options(p, drew, rinshan)
             act = self.human_turn(p, drew, o) if p.human else self.cpu_turn(p, drew, o)
 
-            if act[0] == 'tsumo':
-                return self.do_win(p, None, p.drawn, o['tsumo'])
+            if act[0] == "tsumo":
+                return self.do_win(p, None, p.drawn, o["tsumo"])
 
-            if act[0] in ('ankan', 'kakan'):
+            if act[0] in ("ankan", "kakan"):
                 t = act[1]
-                if act[0] == 'ankan':
+                if act[0] == "ankan":
                     for _ in range(4):
                         p.hand.remove(t)
-                    p.melds.append(Meld('ankan', t))
+                    p.melds.append(Meld("ankan", t))
                     self.log(f" {self.label(p)}: {L('暗槓', 'closed kan')} {tstr(t)}")
                 else:
                     p.hand.remove(t)
-                    next(m for m in p.melds if m.kind == 'pon' and m.tile == t).kind = 'kakan'
+                    next(m for m in p.melds if m.kind == "pon" and m.tile == t).kind = "kakan"
                     self.log(f" {self.label(p)}: {L('加槓', 'added kan')} {tstr(t)}")
                     r = self.check_ron(turn, t, chankan=True)
                     if r:
@@ -1513,9 +1706,11 @@ class Game:
                 # 切った牌をすぐに手牌から消して並べ直す
                 self.show_board()
                 self.show_hand(p)
-            self.log(f" {self.label(p)}: {L('リーチ！ ', 'Riichi! ') if declare else ''}"
-                     f"{L('打', 'discards')} {tstr(d)}"
-                     f"{L(' (ツモ切り)', ' (drawn tile)') if tsumogiri and not p.human else ''}")
+            self.log(
+                f" {self.label(p)}: {L('リーチ！ ', 'Riichi! ') if declare else ''}"
+                f"{L('打', 'discards')} {tstr(d)}"
+                f"{L(' (ツモ切り)', ' (drawn tile)') if tsumogiri and not p.human else ''}"
+            )
 
             r = self.check_ron(turn, d)
             if r:
@@ -1532,13 +1727,16 @@ class Game:
                 p.river.pop()
                 for t in used:
                     q.hand.remove(t)
-                q.melds.append(Meld(kind, min(used + [d]) if kind == 'chi' else d))
+                q.melds.append(Meld(kind, min(used + [d]) if kind == "chi" else d))
                 self.after_call()
-                name = {'pon': L('ポン！', 'Pon!'), 'chi': L('チー！', 'Chi!'),
-                        'minkan': L('カン！', 'Kan!')}[kind]
+                name = {
+                    "pon": L("ポン！", "Pon!"),
+                    "chi": L("チー！", "Chi!"),
+                    "minkan": L("カン！", "Kan!"),
+                }[kind]
                 self.log(f" {self.label(q)}: {name} {q.melds[-1]}")
                 turn = q.idx
-                if kind == 'minkan':
+                if kind == "minkan":
                     self.kan_common()
                     drew, rinshan = True, True
                 else:
@@ -1559,8 +1757,12 @@ class Game:
             renchan = self.play_round()
             assert sum(p.score for p in self.players) + self.kyotaku * 1000 == 100000
             if any(p.score < 0 for p in self.players):
-                print(L('\n 持ち点がマイナスになったため終了します (トビ)',
-                        '\n A player went below zero - the game ends (busted)'))
+                print(
+                    L(
+                        "\n 持ち点がマイナスになったため終了します (トビ)",
+                        "\n A player went below zero - the game ends (busted)",
+                    )
+                )
                 break
             if renchan:
                 self.honba += 1
@@ -1580,79 +1782,109 @@ class Game:
         rank[0].score += self.kyotaku * 1000
         rows = []
         for i, p in enumerate(rank):
-            c = ('1;33', '1', '0', '2')[i]
-            place = L(f"{i + 1}位", ('1st', '2nd', '3rd', '4th')[i])
-            rows.append(col(c, f"  {place}   {pad(p.name, 8)}"
-                               f"{pad(format(p.score, ','), 9, '>')}{L(' 点', ' pts')}"))
+            c = ("1;33", "1", "0", "2")[i]
+            place = L(f"{i + 1}位", ("1st", "2nd", "3rd", "4th")[i])
+            rows.append(
+                col(
+                    c,
+                    f"  {place}   {pad(p.name, 8)}"
+                    f"{pad(format(p.score, ','), 9, '>')}{L(' 点', ' pts')}",
+                )
+            )
         self.cls() if self.demo else print()
-        draw_box(rows, title=L('終局  最終結果', 'Final results'))
+        draw_box(rows, title=L("終局  最終結果", "Final results"))
         self.wait(10)
 
 
 def main():
     global USE_COLOR, LANG, BIG, W, GREEN_MAT
     ap = argparse.ArgumentParser(
-        description='コマンドライン麻雀 (四人打ちリーチ麻雀) / Riichi mahjong for the terminal')
-    ap.add_argument('--english', '--en', action='store_true', help='英語で表示 / English interface')
-    ap.add_argument('--hanchan', action='store_true',
-                    help='半荘戦 (既定は東風戦) / play East + South rounds (default: East only)')
-    ap.add_argument('--seed', type=int, help='乱数シード / random seed')
-    ap.add_argument('--fast', action='store_true',
-                    help='CPUの打牌の間を空けない / no delay between CPU moves')
-    ap.add_argument('--no-color', action='store_true', help='色を使わない / disable colors')
-    ap.add_argument('--big-pai', action='store_true',
-                    help='手牌を大きい絵柄の牌で表示する (幅118桁以上) / '
-                         'draw your hand as large picture tiles (needs 118 columns)')
-    ap.add_argument('--green-mat', action='store_true',
-                    help='麻雀マット風に背景を緑にする / green background like a mahjong mat')
-    ap.add_argument('--demo', action='store_true',
-                    help='デモモード: 4人のCPUが延々と対局する (Ctrl+Cで終了) / '
-                         'demo mode: four CPU players play endlessly (Ctrl+C to quit)')
-    ap.add_argument('--tsubame-gaeshi', action='store_true', help=argparse.SUPPRESS)  # 裏オプション
-    ap.add_argument('--auto', action='store_true',
-                    help='全員CPUで自動対局 (観戦/テスト用) / all four seats played by the CPU')
+        description="コマンドライン麻雀 (四人打ちリーチ麻雀) / Riichi mahjong for the terminal"
+    )
+    ap.add_argument("--english", "--en", action="store_true", help="英語で表示 / English interface")
+    ap.add_argument(
+        "--hanchan",
+        action="store_true",
+        help="半荘戦 (既定は東風戦) / play East + South rounds (default: East only)",
+    )
+    ap.add_argument("--seed", type=int, help="乱数シード / random seed")
+    ap.add_argument(
+        "--fast", action="store_true", help="CPUの打牌の間を空けない / no delay between CPU moves"
+    )
+    ap.add_argument("--no-color", action="store_true", help="色を使わない / disable colors")
+    ap.add_argument(
+        "--big-pai",
+        action="store_true",
+        help="手牌を大きい絵柄の牌で表示する (幅118桁以上) / "
+        "draw your hand as large picture tiles (needs 118 columns)",
+    )
+    ap.add_argument(
+        "--green-mat",
+        action="store_true",
+        help="麻雀マット風に背景を緑にする / green background like a mahjong mat",
+    )
+    ap.add_argument(
+        "--demo",
+        action="store_true",
+        help="デモモード: 4人のCPUが延々と対局する (Ctrl+Cで終了) / "
+        "demo mode: four CPU players play endlessly (Ctrl+C to quit)",
+    )
+    ap.add_argument("--tsubame-gaeshi", action="store_true", help=argparse.SUPPRESS)  # 裏オプション
+    ap.add_argument(
+        "--auto",
+        action="store_true",
+        help="全員CPUで自動対局 (観戦/テスト用) / all four seats played by the CPU",
+    )
     args = ap.parse_args()
     USE_COLOR = not args.no_color and sys.stdout.isatty()
-    LANG = 'en' if args.english else 'ja'
+    LANG = "en" if args.english else "ja"
     GREEN_MAT = args.green_mat and USE_COLOR
     if GREEN_MAT:
-        print('\033[2J\033[H', end='')
+        print("\033[2J\033[H", end="")
     if args.big_pai:
         BIG, W = True, 116
 
     print()
-    draw_box([
-        pad(col('1;33', '麻   雀'), W - 2, '^'),
-        pad(L('コマンドライン四人打ちリーチ麻雀', 'Riichi Mahjong for the Terminal'), W - 2, '^'),
-        '-',
-    ] + L([
-'牌の表記  1m-9m 萬子 / 1p-9p 筒子 / 1s-9s 索子 / 東南西北白發中',
-        '打牌      ← → で牌を選んで Enter (ツモ直後の Enter はツモ切り)',
-        '          手牌の番号 (例: 3) や牌の名前 (例: 5p, 東) でも切れます',
-        'その他    t=ツモ  r=リーチ  k=カン  p=ポン  c=チー  q=終了',
-    ], [
-        'Tiles    1m-9m characters / 1p-9p dots / 1s-9s bamboo',
-        '         E S W N winds / Wh Gr Rd dragons (white, green, red)',
-        'Discard  pick a tile with the left/right arrow keys and press Enter',
-        '         (the tile you just drew is selected at first)',
-        '         or type a tile number (e.g. 3) or name (e.g. 5p, E)',
-        'Keys     t=tsumo  r=riichi  k=kan  p=pon  c=chi  q=quit',
-    ]))
+    draw_box(
+        [
+            pad(col("1;33", "麻   雀"), W - 2, "^"),
+            pad(
+                L("コマンドライン四人打ちリーチ麻雀", "Riichi Mahjong for the Terminal"), W - 2, "^"
+            ),
+            "-",
+        ]
+        + L(
+            [
+                "牌の表記  1m-9m 萬子 / 1p-9p 筒子 / 1s-9s 索子 / 東南西北白發中",
+                "打牌      ← → で牌を選んで Enter (ツモ直後の Enter はツモ切り)",
+                "          手牌の番号 (例: 3) や牌の名前 (例: 5p, 東) でも切れます",
+                "その他    t=ツモ  r=リーチ  k=カン  p=ポン  c=チー  q=終了",
+            ],
+            [
+                "Tiles    1m-9m characters / 1p-9p dots / 1s-9s bamboo",
+                "         E S W N winds / Wh Gr Rd dragons (white, green, red)",
+                "Discard  pick a tile with the left/right arrow keys and press Enter",
+                "         (the tile you just drew is selected at first)",
+                "         or type a tile number (e.g. 3) or name (e.g. 5p, E)",
+                "Keys     t=tsumo  r=riichi  k=kan  p=pon  c=chi  q=quit",
+            ],
+        )
+    )
     try:
         if args.demo:
             if USE_COLOR:
-                print('\033[?25l', end='')   # カーソルを隠す
+                print("\033[?25l", end="")  # カーソルを隠す
             while True:
                 Game(args).run()
         Game(args).run()
-    except (Quit, KeyboardInterrupt):
-        print(L('\n 対局を終了します。', '\n Game ended.'))
+    except Quit, KeyboardInterrupt:
+        print(L("\n 対局を終了します。", "\n Game ended."))
     finally:
         if args.demo and USE_COLOR:
-            _print('\033[?25h', end='')
+            _print("\033[?25h", end="")
         if GREEN_MAT:
-            _print('\033[0m\033[K')
+            _print("\033[0m\033[K")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
